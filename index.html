@@ -30,7 +30,7 @@ main{min-height:calc(100vh - var(--bar));min-height:calc(100dvh - var(--bar));di
 .control:hover,.green:hover,.start:hover,.task:hover{filter:brightness(1.09)}
 .control:after,.control.close:before{content:'';display:block;width:12px;height:3px;background:white;position:absolute}
 .mini:after{bottom:5px;left:5px}
-.max:after{background:none;border:2px solid #fff;border-top-width:4px;height:9px}
+
 .close.control{background:linear-gradient(135deg,#ffac7c,#ea3919 65%);box-shadow:inset 2px 2px 3px #ffffff83,inset -2px -2px 3px #a2150080}
 .control.close:after,.control.close:before{width:18px;transform:rotate(45deg)}
 .control.close:after{transform:rotate(-45deg)}
@@ -51,10 +51,10 @@ input[aria-invalid=true]{border-color:#d52b42}
 .link{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:25px auto 0;color:#1146a3;font-size:15px;text-decoration:underline;text-underline-offset:2px;min-height:26px}
 .link svg{font-size:19px}
 .link:hover{color:#ae066d}
-.maximized main{padding:0}
-.maximized .window{width:100%;z-index:2}
-.maximized .surface{min-height:calc(100dvh - var(--bar) - 45px)}
-.maximized .max:after{width:9px;height:6px;box-shadow:3px -3px #326eef,4px -4px white;transform:translate(-1px,2px)}
+
+
+
+
 .taskbar{position:fixed;bottom:0;left:0;right:0;height:var(--bar);display:flex;align-items:center;z-index:4;color:white;background:linear-gradient(#4795ff,#2167eb 10%,#2560dd 30%,#245fdb 81%,#1947b9);box-shadow:inset 0 2px #94c3ff80}
 .start{align-self:stretch;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 25px 0 17px;border-radius:0 15px 15px 0;font:italic 700 22px Arial,sans-serif;text-shadow:1px 2px 3px #105822;background:linear-gradient(#97e478,#4bac42 14%,#389533 48%,#43ad3a 77%,#287529);box-shadow:inset -4px -3px 6px #165419ab,inset 0 3px 5px #c6ffb498,2px 0 3px #13388e}
 .start svg{font-size:29px;filter:drop-shadow(1px 1px 1px #183e2d)}
@@ -91,7 +91,7 @@ h2{font-size:30px;color:#133ea8;letter-spacing:-1px;line-height:1.1;margin:8px 0
  .shortcut{font-size:14px;width:78px;gap:4px;padding:4px 0}
  .shortcut svg{font-size:42px}
  main{min-height:calc(100dvh - var(--bar) - 85px);padding:22px 14px max(34px,8vh)}
- .maximized .shortcuts{display:none}
+ 
  .hidden-main .shortcuts{position:absolute;display:grid;top:15px;left:10px}
  .hidden-main main{padding:0}
 }
@@ -128,7 +128,7 @@ h2{font-size:30px;color:#133ea8;letter-spacing:-1px;line-height:1.1;margin:8px 0
 .notice .open{display:flex;align-items:center;gap:12px;padding:14px 11px 17px;text-align:left;line-height:1.4;width:100%}
 .notice .open:hover{text-decoration:underline}
 .notice svg{font-size:41px}
-.maximized .notice{display:none}
+
 .message{text-align:left;background:#fff;border:1px solid #6487bf;padding:13px;box-shadow:inset 1px 2px 3px #3856a222}
 .message b{color:#164acb}
 #chatPage .message p{font-size:16px}
@@ -163,7 +163,7 @@ h2{font-size:30px;color:#133ea8;letter-spacing:-1px;line-height:1.1;margin:8px 0
 .wings{--pos:50% 3.3%;--tilt:-16deg;--x:25%;--y:46%;--size:min(123px,44%,15vh)}
 .pet{--pos:100% 51.3%;--tilt:11deg;--x:66%;--y:63%;--size:min(145px,49%,18vh)}
 .wink{--pos:0 100%;--span:308%;--tilt:-15deg;--x:20%;--y:76%;--size:min(86px,30%,11vh)}
-.maximized .patches{display:none}
+
 @media(min-width:831px) and (max-width:1099px){
  .patches .west{left:108px;width:max(0px,calc(50vw - 420px))}
  .patches .west i{--x:50%;--size:min(94%,97px,17vh)}
@@ -181,7 +181,7 @@ h2{font-size:30px;color:#133ea8;letter-spacing:-1px;line-height:1.1;margin:8px 0
 @media(min-width:1100px) and (max-width:1310px){.patches .wink{--x:18%;--y:71%;--size:min(20%,10vh)}.cam{--x:-9%}}
 @media(min-width:1900px){.cam{--x:10%}}
 @media(max-width:830px){
- body:not(.maximized):not(.hidden-main) main{position:relative;--above:clamp(72px,calc(32dvh - 135px),158px);--below:clamp(55px,calc(26dvh - 120px),132px);padding-top:var(--above);padding-bottom:var(--below)}
+ body:not(.hidden-main) main{position:relative;--above:clamp(72px,calc(32dvh - 135px),158px);--below:clamp(55px,calc(26dvh - 120px),132px);padding-top:var(--above);padding-bottom:var(--below)}
  .patches{position:absolute;inset:0;--across:min(100vw,672px)}
  .patches b.west,.patches b.east{width:var(--across);left:50%;right:auto;transform:translateX(-50%)}
  .patches b.east{top:0;bottom:auto;height:var(--above)}
@@ -196,7 +196,7 @@ h2{font-size:30px;color:#133ea8;letter-spacing:-1px;line-height:1.1;margin:8px 0
  .hidden-main .patches{--above:40vh;--below:40vh;position:fixed;inset:0 0 var(--bar) 94px;--across:100%}
 }
 @media(max-width:830px) and (max-height:540px){
- body:not(.maximized):not(.hidden-main) main{--above:60px;--below:47px}
+ body:not(.hidden-main) main{--above:60px;--below:47px}
 }
 
 /* Jeyma • escritorio interactivo */
@@ -286,7 +286,7 @@ body.night:before{background:#100823 url(data:image/webp;base64,UklGRqTEAgBXRUJQ
  #home .link{margin-top:13px}
  #countdown{margin-top:0;padding:5px 10px}
  #countdown time{font-size:12px}
- body:not(.maximized):not(.hidden-main) main{--above:70px;--below:50px}
+ body:not(.hidden-main) main{--above:70px;--below:50px}
 }
 @media(min-width:831px) and (max-height:710px){.night .patches .wink{display:none}}
 @media(min-width:831px) and (max-height:635px){.night .patches .pet{--y:59%;--size:min(36%,105px,14vh)}}
@@ -318,7 +318,7 @@ body.night:before{image-rendering:pixelated}
  body:not(.hidden-main) .shortcuts .shortcut[data-go="chat"]{min-width:60px}
 }
 @media(max-width:340px){body:not(.hidden-main) .shortcuts .shortcut[data-go="sms"]{display:none}}
-body.exploring:not(.maximized) .window{width:min(822px,calc(100vw - 245px))}
+body.exploring .window{width:min(748px,calc(100vw - 245px))}
 body.exploring .surface{display:none}
 body.exploring .notice{display:none}
 body.exploring #deck{pointer-events:none}
@@ -326,8 +326,8 @@ body.exploring .window{background:linear-gradient(90deg,#479aff,#0054ff 4px,#053
 body.exploring .titlebar,.noteTop{background:linear-gradient(#639cff,#167aff 11%,#0857ee 30%,#0452dc 80%,#2681ff 92%,#023cc5)}
 body.exploring #appname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.exploring .task span{overflow:hidden;text-overflow:ellipsis}
-#files{position:relative;display:flex;flex-direction:column;background:#ece9d8;color:#151515;font:13px Tahoma,Arial,sans-serif;color-scheme:light;height:clamp(365px,67dvh,548px);text-align:left}
-.maximized #files{height:calc(100dvh - var(--bar) - 46px);min-height:256px}
+#files{position:relative;display:flex;flex-direction:column;background:#ece9d8;color:#151515;font:13px Tahoma,Arial,sans-serif;color-scheme:light;height:clamp(288px,60dvh,480px);text-align:left}
+
 #dirCaption{position:absolute;width:1px;height:1px;clip-path:inset(100%);overflow:hidden}
 #files button{font:inherit;text-shadow:none}
 #files button:disabled{opacity:.52;filter:grayscale(1)}
@@ -391,10 +391,10 @@ body.exploring .task span{overflow:hidden;text-overflow:ellipsis}
 #readTools button{min-width:78px}
 @media(max-width:940px){#treeXP{flex-basis:174px}.xpTools button{padding-inline:4px}}
 @media(max-width:830px){
- body.exploring:not(.maximized) .window{width:100%;max-width:680px}
- body.exploring:not(.maximized):not(.hidden-main) main{padding-block:14px;min-height:calc(100dvh - var(--bar) - 85px)}
+ body.exploring .window{width:min(98%,640px)}
+ body.exploring:not(.hidden-main) main{padding-block:14px;min-height:calc(100dvh - var(--bar) - 85px)}
  body.exploring:not(.hidden-main) .patches{display:none}
- #files{height:clamp(350px,calc(100dvh - 211px),570px)}
+ #files{height:clamp(282px,min(57dvh,calc(100dvh - 222px)),466px)}
 }
 @media(max-width:630px){
  #treeXP{display:none}#treeXP.showXP{display:block;position:absolute;z-index:2;max-height:100%;width:min(215px,80%);box-shadow:4px 2px 5px #05248255}
@@ -413,7 +413,18 @@ body.exploring .task span{overflow:hidden;text-overflow:ellipsis}
  #queryXP,.xpAddress select{font-size:16px}
 }
 @media(max-width:370px){.xpAddress label{display:none}.xpTools svg{font-size:21px}}
-@media(max-height:500px){#files{height:335px}.maximized #files{height:calc(100dvh - var(--bar) - 40px)}}
+@media(max-height:500px){#files{height:clamp(217px,calc(100dvh - var(--bar) - 103px),316px)} body.exploring:not(.hidden-main) main{min-height:calc(100dvh - var(--bar))}}
+
+.window.program{width:min(530px,98%)}
+.program .surface{display:block;max-height:calc(100dvh - var(--bar) - 113px);overflow-y:auto;scrollbar-width:thin}
+@media(max-width:830px){
+ body:not(.hidden-main) main:has(.program){--above:clamp(48px,12dvh,118px);--below:clamp(38px,9dvh,88px)}
+ .program .surface{max-height:max(212px,calc(100dvh - var(--bar) - 145px - 21dvh))}
+}
+@media(max-height:539px){
+ body:not(.hidden-main) main:has(.program){--above:24px;--below:22px}
+ .program .surface{max-height:max(170px,calc(100dvh - var(--bar) - 106px))}
+}
 </style>
 </head>
 <body>
@@ -464,7 +475,7 @@ body.exploring .task span{overflow:hidden;text-overflow:ellipsis}
 </div>
 <article class="window" id="win" aria-label="Fiesta de los 2000 del Grupo Scout Jeyma">
 <header class="titlebar"><button type="button" id="deck" aria-label="CD de Jeyma" aria-pressed="false"><svg aria-hidden="true"><use href="#cd"/></svg></button><span id="modeNotice" role="status"></span><span id="appname">Jeyma 2000.exe</span>
-<div class="controls"><button class="control mini" aria-label="Minimizar" title="Minimizar"></button><button class="control max" aria-label="Maximizar" title="Maximizar"></button><button class="control close" aria-label="Cerrar" title="Cerrar"></button></div>
+<div class="controls"><button class="control mini" aria-label="Minimizar" title="Minimizar"></button><button class="control close" aria-label="Cerrar" title="Cerrar"></button></div>
 </header>
 <div class="surface">
 <section id="home">
@@ -672,16 +683,10 @@ updateClock();setInterval(updateClock,10000);
 function showMenu(open){menu.hidden=!open;start.setAttribute('aria-expanded',String(open))}
 start.onclick=()=>showMenu(menu.hidden);
 document.addEventListener('click',e=>{if(!start.contains(e.target))showMenu(false)});
-function maximize(on){
- document.body.classList.toggle('maximized',on);
- const b=$('.max');b.title=on?'Restaurar':'Maximizar';b.setAttribute('aria-label',b.title)
-}
-$('.max').onclick=()=>maximize(!document.body.classList.contains('maximized'));
-$('.titlebar').ondblclick=e=>{if(!e.target.closest('button'))$('.max').click()};
 function hideWin(hide){
  if(hide)silence();
  win.hidden=hide;document.body.classList.toggle('hidden-main',hide);task.classList.toggle('idle',hide);
- if(hide){maximize(false);task.focus({preventScroll:true})}
+ if(hide){task.focus({preventScroll:true})}
 }
 $('.mini').onclick=()=>hideWin(true);
 task.onclick=()=>hideWin(!win.hidden);
@@ -692,6 +697,8 @@ function switchTo(next,remember=true){
  if(remember&&['home','result'].includes(view))previous=view;
  if(next==='chat')$('#notice').hidden=true;
  view=next;
+ win.classList.toggle('program',['about','help','chat','mp3','sms','secret'].includes(next));
+ $('.surface').scrollTop=0;
  hideWin(false);
  Object.entries(panels).forEach(([name,el])=>el.hidden=name!==next);
  if(explorerMode(next)){window.scrollTo(0,0);return}
