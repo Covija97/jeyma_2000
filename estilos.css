@@ -592,3 +592,6 @@ body.exploring .task span{overflow:hidden;text-overflow:ellipsis}
 #xpName{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .menu .xpAvatar{overflow:hidden}
 #xpPic{display:block;width:100%;height:100%;background:#ece9d8}
+#result #rememberNote{font-size:13px;font-weight:normal;line-height:1.35;margin:13px auto 0}
+#result #back{margin-top:4px;padding:7px;min-height:40px}
+#boot b{text-align:center;max-width:92vw;overflow-wrap:anywhere}

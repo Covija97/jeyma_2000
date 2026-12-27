@@ -135,11 +135,11 @@ function home(){
  const portrait=$('.portrait');portrait.getContext('2d').clearRect(0,0,portrait.width,portrait.height);
  field.value='';clean();switchTo('home');previous='home'
 }
-document.querySelectorAll('[data-go]').forEach(btn=>btn.onclick=()=>btn.dataset.go==='home'?home():switchTo(btn.dataset.go));
+document.querySelectorAll('[data-go]').forEach(btn=>btn.onclick=()=>btn.dataset.go==='home'?(current>=0?switchTo('result'):home()):switchTo(btn.dataset.go));
 document.querySelectorAll('.return').forEach(btn=>btn.onclick=()=>switchTo(previous,false));
 $('.close').onclick=()=>{
  if(!['home','result'].includes(view)){switchTo(previous,false);return}
- home();hideWin(true);
+ hideWin(true);
 };
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){
@@ -148,7 +148,7 @@ document.addEventListener('keydown',e=>{
  if(!$('#fileDrop').hidden){hideDrop();return}
  if(!menu.hidden){showMenu(false);start.focus()}
  else if(!win.hidden&&!['home','result'].includes(view))switchTo(previous,false);
- else if(view==='result'&&!win.hidden)$('#back').click();
+ else if(view==='result'&&!win.hidden)hideWin(true);
  }
 });
 let activePhoto;
@@ -177,17 +177,23 @@ $('#nextTrack').onclick=()=>{
  $('#number').textContent='Pista 0'+(track+1)+' / 06';
  $('#track').textContent=tracks[track][0];$('#artist').textContent=tracks[track][1];
 };
-function reveal(i){
+function reveal(i,restoring=false,fallback=null){
  current=i;
  $('#reveal').textContent=i===people.length-1?'Vista de prueba':'Tu personaje es…';
  $('#missionTitle').hidden=i===people.length-1;
  $('#who').textContent=people[i][0];$('#tagline').textContent=people[i][1];$('#mission').textContent=people[i][2];
- drawPortrait($('.portrait'),i);setXPProfile(i);field.value='';switchTo('result');shake();
+ if(fallback){
+  const c=$('.portrait');c.getContext('2d').drawImage(fallback,0,0,c.width,c.height)
+ }else drawPortrait($('.portrait'),i);
+ setXPProfile(i);field.value='';switchTo('result');previous='result';
+ if(!restoring)shake();
  $('#tagline').hidden=!people[i][1];$('.mission').hidden=!people[i][2];
  $('#soundNote').hidden=true;$('#repeat').hidden=!people[i][4];
- if(people[i][4])playClip();else pop();
+ if(!restoring){if(people[i][4])playClip();else pop()}
+ const remembered=restoring||rememberProfile(i);
+ $('#rememberNote').textContent=remembered?'Tu personaje queda guardado en este navegador.':'Este navegador no permite guardar el personaje. Puedes descargar la tarjeta.';
 }
-$('#back').onclick=home;
+$('#back').onclick=()=>{forgetProfile();home()};
 function fail(msg){error.textContent=msg;error.hidden=false;field.setAttribute('aria-invalid','true');field.focus();field.select();pop(false)}
 field.oninput=()=>{clean();ticket++};
 $('form').onsubmit=async e=>{
@@ -201,10 +207,7 @@ $('form').onsubmit=async e=>{
  const hash=Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
  const index=invitations.indexOf(hash);
  if(index<0){fail('Código incorrecto. Revisa tu invitación.');return}
- let custom;
- if(people[index][3]){
-  custom=new Image();custom.src=people[index][3];await custom.decode();
- }else{const k=cardIds[index];await sheets[k[0]==='p'&&Number(k.slice(1))<16?0:1].decode();}
+ const custom=await loadPicture(index);
  if(request===ticket){activePhoto=custom;reveal(index)}
  }catch{fail('Abre la web en un navegador actualizado con HTTPS.')}
 };
@@ -759,3 +762,56 @@ $('#wipe').onclick=()=>{rememberPix();grid.fill('');drawGrid()};
 $('#stickerSave').onclick=()=>{
  const out=document.createElement('canvas');out.width=out.height=768;drawGrid(out,false);pngFile(out,'Pegatina-Jeyma')
 };
+
+/* El personaje pertenece a este navegador y esta web. No se guarda el código. */
+const profileKey='jeyma2000.perfil.1:'+(window.location?.pathname||'/').replace(/index\.html$/i,'');
+function forgetProfile(){
+ try{localStorage.removeItem(profileKey)}catch{}
+ const avatar=$('#boot .xpAvatar');
+ avatar.style.backgroundImage=party.avatar?'url("'+party.avatar+'")':'';
+ $('#boot b').textContent='Iniciando sesión en Jeyma…'
+}
+function rememberProfile(i){
+ const profile={id:cardIds[i],assignment:invitations[i]};
+ try{
+  localStorage.setItem(profileKey,JSON.stringify(profile))
+ }catch{return false}
+ try{
+  profile.image=$('.portrait').toDataURL('image/png');
+  localStorage.setItem(profileKey,JSON.stringify(profile))
+ }catch{
+  try{
+   profile.image=$('#xpPic').toDataURL('image/png');
+   localStorage.setItem(profileKey,JSON.stringify(profile))
+  }catch{}
+ }
+ return true
+}
+async function loadPicture(i){
+ if(people[i][3]){
+  const img=new Image();img.src=people[i][3];await img.decode();return img
+ }
+ const id=cardIds[i];
+ await sheets[id[0]==='p'&&Number(id.slice(1))<16?0:1].decode()
+}
+async function restoreProfile(){
+ let saved;
+ try{saved=JSON.parse(localStorage.getItem(profileKey)||'null')}catch{return}
+ if(!saved)return;
+ const i=cardIds.indexOf(saved.id);
+ if(i<0||saved.assignment!==invitations[i]){forgetProfile();return}
+ const request=ticket;
+ const image=typeof saved.image==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(saved.image)?saved.image:'';
+ if(image)$('#boot .xpAvatar').style.backgroundImage='url("'+image+'")';
+ $('#boot b').textContent='¡Hola, '+people[i][0]+'!';
+ let custom,fallback;
+ try{custom=await loadPicture(i)}catch{
+  if(!image)return;
+  try{fallback=new Image();fallback.src=image;await fallback.decode()}catch{return}
+ }
+ if(request!==ticket||view!=='home'||win.hidden)return;
+ activePhoto=custom;
+ reveal(i,true,fallback)
+}
+
+restoreProfile();
