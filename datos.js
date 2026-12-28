@@ -1,9 +1,9 @@
 'use strict';
 const party={
   "when": 1798830000000,
-  "secret": "Si has llegado hasta aquí, ya sabes la contraseña. Di «¡Jeyma, dame un zumbido!» a otro scout y chocad los cinco.",
+  "secret": "💜🤍Si has llegado hasta aquí, ya que💜🤍\n💜🤍Somos el mejor grupo de España 🇪🇸💜🤍",
   "jokes": [
-    "Se ha perdido un piquete. Última conexión en la tienda de campaña.",
+    "Se ha perdido una piqueta. Última conexión en la tienda de campaña.",
     "Error 404. No se encuentra a quien le toca fregar la olla.",
     "Eliminando «cinco minutitos más»… Queda media hora.",
     "Brújula.exe ha dejado de responder. La patrulla que iba en cabeza ha vuelto a la salida."
@@ -11,7 +11,48 @@ const party={
   "art": {},
   "avatar": "",
   "welcome": "",
-  "media": [],
+  "media": [
+    {
+      "name": "foto-01.webp",
+      "caption": "Divinas de la muerte",
+      "album": true,
+      "src": "album/foto-01.webp",
+      "type": "image/webp",
+      "bytes": 398542
+    },
+    {
+      "name": "foto-02.webp",
+      "caption": "Todos junticos",
+      "album": true,
+      "src": "album/foto-02.webp",
+      "type": "image/webp",
+      "bytes": 305806
+    },
+    {
+      "name": "foto-03.webp",
+      "caption": "zzZZzz",
+      "album": true,
+      "src": "album/foto-03.webp",
+      "type": "image/webp",
+      "bytes": 191804
+    },
+    {
+      "name": "foto-04.webp",
+      "caption": "Post-campa",
+      "album": true,
+      "src": "album/foto-04.webp",
+      "type": "image/webp",
+      "bytes": 178154
+    },
+    {
+      "name": "foto-05.webp",
+      "caption": "Parecen tan buenos cuando duermen",
+      "album": true,
+      "src": "album/foto-05.webp",
+      "type": "image/webp",
+      "bytes": 296176
+    }
+  ],
   "idle": 60
 };
 const cardIds=[
