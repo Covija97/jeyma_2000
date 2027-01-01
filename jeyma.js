@@ -144,7 +144,7 @@ $('.close').onclick=()=>{
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){
  if(!saver.hidden){wake();return}
- if(reader.open)return;
+ if(document.querySelector('dialog[open]'))return;
  if(!$('#fileDrop').hidden){hideDrop();return}
  if(!menu.hidden){showMenu(false);start.focus()}
  else if(!win.hidden&&!['home','result'].includes(view))switchTo(previous,false);
@@ -321,8 +321,19 @@ function cellXP(to,text,icon){
  if(icon)addIcon(span,icon);
  span.append(text);to.append(span)
 }
-function kindXP(f){if(f.src)return f.icon==='photoXP'?'Imagen':f.icon==='sound'?'Nota de voz':'Documento';return f.dir?'Carpeta de archivos':f.app?'Acceso directo':'Documento de texto'}
-function bytesXP(f){if(f.src)return Math.max(1,Math.round((f.bytes||f.src.length*.75)/1024))+' KB';return f.text?new TextEncoder().encode(f.text).length+' B':'—'}
+function kindXP(f){if(f.issue)return "Revista PDF";if(f.src)return f.icon==='photoXP'?'Imagen':f.icon==='sound'?'Nota de voz':'Documento';return f.dir?'Carpeta de archivos':f.app?'Acceso directo':'Documento de texto'}
+function bytesXP(f){if(f.issue)return "6,1 MB";if(f.src)return Math.max(1,Math.round((f.bytes||f.src.length*.75)/1024))+' KB';return f.text?new TextEncoder().encode(f.text).length+' B':'—'}
+const issueFile={name:'Zumbido-02.pdf',icon:'zineIcon',issue:true};
+let showHiddenXP=false;
+function toggleHiddenXP(){
+ showHiddenXP=!showHiddenXP;
+ if(locationXP!=='folder'){changePlace('folder')}else{$('#queryXP').value='';refreshFiles()}
+ if(showHiddenXP){
+  const button=fsList.querySelector('[data-issue]');
+  button?.focus({preventScroll:true});button?.scrollIntoView({block:'nearest'});
+  $('#fileStatus').textContent='Archivo oculto encontrado · Zumbido-02.pdf'
+ }
+}
 function filesFor(key){
  const folder=dir=>({name:places[dir],dir,icon:xpIcon(dir)});
  const app=(name,app,icon)=>({name,app,icon});
@@ -332,7 +343,7 @@ function filesFor(key){
  if(key==='bin')return binItems.filter(f=>f.place==='bin');
  return [folder('apps'),{name:'Léeme.txt',icon:'sheetXP',text:party.welcome||'¡Bienvenidos a Jeyma 2000!\n\nEn Programas tienes Messenger, el MP3 y los SMS. En la papelera hay algo que merece una segunda oportunidad.'},
  {name:'Fiesta.txt',icon:'sheetXP',text:'Fiesta de los 2000 · Grupo Scout Jeyma\n\n'+(party.when?$('#partyDate').textContent+'\n\n':'')+'Usa el código de tu invitación para descubrir tu personaje. ¡Nos vemos en la pista!'},
- folder('album'),...archive.filter(f=>!f.album),...binItems.filter(f=>f.place==='folder')];
+ folder('album'),...(showHiddenXP?[issueFile]:[]),...archive.filter(f=>!f.album),...binItems.filter(f=>f.place==='folder')];
 }
 function hideDrop(){ $('#fileDrop').hidden=true;document.querySelectorAll('#fileMenus [data-list]').forEach(b=>b.setAttribute('aria-expanded','false')) }
 function exitFiles(){switchTo(previous,false)}
@@ -376,6 +387,7 @@ function refreshFiles(){
  }
  listing.forEach(f=>{
   const b=document.createElement('button');b.type='button';b.setAttribute('data-entry','');
+  if(f.issue){b.setAttribute('data-issue','');b.title='Abrir revista'}
   if(f.icon==='photoXP'&&f.src&&!asRows){
    const thumb=document.createElement('img'),wrap=document.createElement('span');thumb.alt='';thumb.loading='lazy';thumb.src=f.src;
    wrap.append(thumb,f.caption||f.name);b.append(wrap)
@@ -424,6 +436,7 @@ function syncSelection(){
 }
 function openItem(f){
  if(!f)return;
+ if(f.issue){window.openZumbido();return}
  if(f.src){showPublicFile(f);return}
  if(f.dir){changePlace(f.dir);return}
  if(f.app){if(f.app==='return')exitFiles();else switchTo(f.app);return}
@@ -477,13 +490,14 @@ function openDrop(btn){
  const choices={
   file:[['Abrir',()=>openItem(chosen),!chosen],...(locationXP==='bin'?[['Restaurar',()=>moveXP(chosen),!chosen],['Vaciar la Papelera',emptyBin,!filesFor('bin').length]]:[]),['Cerrar',exitFiles]],
   edit:[['Deshacer',undoXP,!trashUndo],[locationXP==='bin'?'Restaurar en Jeyma':'Enviar a la Papelera',()=>moveXP(chosen),!chosen?.place],['Buscar',()=>$('#toggleSearch').click()]],
-  view:[['Iconos',()=>setLayout('icons')],['Detalles',()=>setLayout('rows')],['Carpetas',()=>$('#sideToggle').click()],['Actualizar',refreshFiles]],
+  view:[[showHiddenXP?'Ocultar archivos ocultos':'Mostrar archivos ocultos',toggleHiddenXP],['Iconos',()=>setLayout('icons')],['Detalles',()=>setLayout('rows')],['Carpetas',()=>$('#sideToggle').click()],['Actualizar',refreshFiles]],
   go:Object.keys(places).map(k=>[places[k],()=>changePlace(k)]),
-  help:[['Cómo usar el Explorador',()=>openItem({name:'Ayuda.txt',text:'Haz doble clic en un archivo para abrirlo o pulsa Intro. En móvil basta un toque.\n\nPuedes restaurar las bromas de la Papelera en la carpeta Jeyma. Al recargar, todo vuelve a su sitio.'})]]
+  help:[['Cómo usar el Explorador',()=>openItem({name:'Ayuda.txt',text:'Haz doble clic en un archivo para abrirlo o pulsa Intro. En móvil basta un toque.\n\nPuedes restaurar las bromas de la Papelera en la carpeta Jeyma. Al recargar, todo vuelve a su sitio.\n\n¿Has mirado en el menú Ver? Hay algo más que iconos.'})]]
  };
  menu.replaceChildren();for(const [name,fn,off] of choices[kind])xpButton(menu,name,fn,null,off);
- menu.style.left=Math.max(0,Math.min(btn.offsetLeft,explorer.clientWidth-197))+'px';
- menu.hidden=false;btn.setAttribute('aria-expanded','true')
+ menu.hidden=false;menu.style.left='0px';menu.scrollTop=0;
+ menu.style.left=Math.max(0,Math.min(btn.offsetLeft,explorer.clientWidth-menu.offsetWidth-4))+'px';
+ btn.setAttribute('aria-expanded','true')
 }
 document.querySelectorAll('#fileMenus [data-list]').forEach(btn=>btn.onclick=()=>openDrop(btn));
 document.addEventListener('click',e=>{if(!explorer.hidden&&!e.target.closest?.('#fileMenus'))hideDrop()});
@@ -568,7 +582,7 @@ function wake(){
  if(!saver.hidden){saver.hidden=true;returnFocus?.focus?.({preventScroll:true})}
 }
 function sleepNow(){
- if(reader.open||!saver.hidden||document.hidden||dragging)return;
+ if(document.querySelector('dialog[open]')||!saver.hidden||document.hidden||dragging)return;
  stopCam();showMenu(false);hideDrop();skipBoot();returnFocus=document.activeElement;
  saver.hidden=false;saver.focus({preventScroll:true});
 }
@@ -646,7 +660,8 @@ function camButtons(){
  video.hidden=!live;$('#emptyVideo').hidden=live;$('#cameraOn').hidden=live;
  $('#shot').hidden=$('#turnOff').hidden=!live;
  $('#cameraOn').disabled=$('#choosePics').disabled=loadingPics||shots.length>=4;
- $('#stripSave').disabled=shots.length!==4;$('#clearBooth').disabled=!shots.length
+ $('#stripSave').disabled=shots.length!==4||loadingPics;
+ $('#clearBooth').disabled=$('#decorate').disabled=!shots.length||loadingPics
 }
 function stopCam(){
  ++camSeq;
@@ -654,14 +669,15 @@ function stopCam(){
  camButtons()
 }
 function showFrames(){
+ $('#boothPage').classList.toggle('completeBooth',shots.length===4);
  const box=$('#frames');box.replaceChildren();
  for(let i=0;i<4;i++){
-  const slot=document.createElement('button');slot.disabled=!shots[i];slot.setAttribute('aria-label','Quitar foto '+(i+1));
-  if(shots[i]){slot.append(shots[i]);slot.title='Quitar foto';slot.onclick=()=>{shots.splice(i,1);showFrames()}}
+  const slot=document.createElement('button');slot.disabled=!shots[i]||loadingPics;slot.setAttribute('aria-label','Decorar foto '+(i+1));
+  if(shots[i]){slot.append(window.JeymaFoto.compose(shots[i]));slot.title='Editar foto '+(i+1);slot.onclick=()=>window.JeymaFoto.open(i)}
   else slot.textContent=i+1;
   box.append(slot)
  }
- camButtons();$('#boothInfo').textContent=shots.length+' de 4 · Toca una foto para quitarla.'
+ camButtons();$('#boothInfo').textContent=shots.length+' de 4 · Toca una foto para decorarla o quitarla.'
 }
 function addShot(source,mirror=false){
  if(shots.length>=4)return;
@@ -688,7 +704,7 @@ $('#turnOff').onclick=stopCam;
 $('#shot').onclick=()=>{try{if(videoStream)addShot(video,true)}catch(e){$('#boothInfo').textContent=e.message}};
 $('#choosePics').onclick=()=>{stopCam();$('#photoPick').click()};
 $('#photoPick').onchange=async e=>{
- const input=e.target;loadingPics=true;camButtons();let bad=false;
+ const input=e.target;loadingPics=true;showFrames();let bad=false;
  try{
   for(const file of Array.from(input.files).slice(0,4-shots.length)){
    if(!file.type.startsWith('image/')){bad=true;continue}
@@ -698,7 +714,8 @@ $('#photoPick').onchange=async e=>{
   }
  }finally{loadingPics=false;input.value='';showFrames();if(bad)$('#boothInfo').textContent='Una foto no se pudo abrir. Prueba con JPG o PNG.'}
 };
-$('#clearBooth').onclick=()=>{shots=[];stopCam();showFrames()};
+$('#decorate').onclick=()=>window.JeymaFoto.open(shots.length-1);
+$('#clearBooth').onclick=()=>{if(confirm('¿Borrar todas las fotos y las pegatinas subidas?')){shots=[];window.JeymaFoto.reset();stopCam();showFrames()}};
 window.addEventListener('pagehide',stopCam);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam()});
 $('#stripSave').onclick=()=>{
@@ -708,7 +725,7 @@ $('#stripSave').onclick=()=>{
  for(let y=18;y<3050;y+=45){g.fillStyle='#ecddff';g.fillRect(12,y,21,28);g.fillRect(927,y,21,28)}
  g.textAlign='center';g.fillStyle='#fff';g.font='bold 77px Arial';g.fillText('JEYMA 2000',480,110);
  g.font='bold 36px Arial';g.fillStyle='#fdccff';g.fillText('★   F O T O M A T Ó N   ★',480,173);
- shots.forEach((s,i)=>{const y=222+i*677;g.fillStyle='#fff';g.fillRect(50,y-10,860,650);g.drawImage(s,60,y)});
+ shots.forEach((s,i)=>{const y=222+i*677;g.fillStyle='#fff';g.fillRect(50,y-10,860,650);g.drawImage(window.JeymaFoto.compose(s),60,y)});
  g.fillStyle='white';g.font='bold 43px Arial';g.fillText('Grupo Scout Jeyma   •   '+new Date().toLocaleDateString('es-ES',{timeZone:'Europe/Madrid'}),480,2990);
  pngFile(c,'Fotomaton-Jeyma')
 };

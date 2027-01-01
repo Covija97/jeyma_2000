@@ -8,9 +8,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icono.png">
 <title>¿Qué personaje eres? · Grupo Scout Jeyma</title>
 <link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="extras.css">
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="lis" viewBox="0 0 64 64"><path fill="currentColor" d="M32 1C19 15 21 20 27 34h-3C13 3-12 33 11 42c-4-10 5-12 8-4h26c3-8 12-6 8 4 23-9-2-39-13-8h-3C43 20 45 15 32 1ZM18 40h28v5H18zm6 7c-1 4-5 5-10 4 4 7 11 7 15 0-3 6 1 9 3 12 3-3 6-6 3-12 4 7 11 7 15 0-5 1-9 0-10-4Z"/></symbol>
+<symbol id="zineIcon" viewBox="0 0 64 64"><path fill="#f3f5ff" stroke="#483983" stroke-width="2" d="M8 9l42-4 7 49-41 6-5-3z"/><path fill="#ff097a" stroke="#741159" stroke-width="2" d="M7 8l40-5 7 48-40 6z"/><path fill="#38fff5" d="M12 13l31-4 1 4-31 4zM41 39l8-1 1 7-8 1z"/><path d="M31 15l4 8 10-3-5 10 8 5-11 1-3 10-6-9-10 3 6-9-9-6 12 1z" fill="#ffff19" stroke="#3a0c68" stroke-width="2"/></symbol>
 <symbol id="bin" viewBox="0 0 64 64"><path fill="#c6d9fc" stroke="#293e92" stroke-width="2" d="M8 16h48l-6 40q-18 10-36 0z"/><path fill="#fff" stroke="#7296bd" stroke-width="2" d="M7 17 10 5l19 2 4 10L45 1l12 9-5 14-35 2Z"/><path fill="#dbf9ff" stroke="#627ba9" stroke-width="2" d="M7 15Q32 26 57 15v7q-25 11-50 0z"/><path fill="#0b9542" d="m28 30 7 1 6 8 4-2-3 8-9-2 4-2-6-9-5 7-5-3zM20 39l8 3-4 1-3 6h9v5H19l-4-6 5-7-3-1zm13 14 6-7v3h9l-3 5h-6v3z"/></symbol>
 
 <linearGradient id="aqua" x2="0.35" y2="1"><stop stop-color="#fff"/><stop offset=".26" stop-color="#69deff"/><stop offset=".68" stop-color="#0386ff"/><stop offset="1" stop-color="#0448ad"/></linearGradient>
@@ -102,7 +104,7 @@
 <button class="link" id="back">Olvidar personaje e introducir otro código</button>
 </section>
 <section class="page" hidden id="boothPage">
-<h2 tabindex="-1">Fotomatón 2000</h2><p class="tiny">Las fotos se quedan en tu dispositivo.</p>
+<h2 tabindex="-1">Fotomatón 2000</h2><p class="tiny">Haz o elige tus fotos y decóralas con pegatinas. Todo se queda en tu dispositivo.</p>
 <div id="boothPreview"><video playsinline muted id="webcam" hidden></video><div id="emptyVideo"><svg><use href="#cameraXP"/></svg><span>4 fotos · 1 tira</span></div></div>
 <div class="appBtns">
 <button class="award" id="cameraOn">Abrir cámara</button>
@@ -111,7 +113,7 @@
 <button class="retroBtn" id="turnOff" hidden>Apagar cámara</button></div>
 <input type="file" id="photoPick" accept="image/*" multiple hidden>
 <div id="frames"></div><p id="boothInfo" role="status" class="tiny"></p>
-<div class="appBtns"><button class="award" id="stripSave" disabled>Guardar tira</button><button class="retroBtn" id="clearBooth">Borrar fotos</button></div>
+<div class="appBtns"><button class="retroBtn" id="decorate" disabled>✦ Pegatinas</button><button class="award" id="stripSave" disabled>Guardar tira</button><button class="retroBtn" id="clearBooth">Borrar fotos</button></div>
 <button class="link return">Volver</button></section>
 <section class="page" hidden id="pixelPage">
 <h2 tabindex="-1">Paint de bolsillo</h2>
@@ -213,7 +215,53 @@
 <button class="task" title="Minimizar o restaurar"><svg aria-hidden="true"><use href="#cd"/></svg><span>Jeyma 2000.exe</span></button>
 <div class="tray"><button class="buddies" data-go="chat" aria-label="Messenger" title="Messenger"><svg aria-hidden="true"><use href="#buddies"/></svg></button><button id="audio" aria-label="Silenciar efectos" title="Silenciar efectos"><svg aria-hidden="true"><use href="#sound"/></svg></button><time id="clock"></time></div>
 </footer>
+<dialog id="deco" class="extraXP" aria-labelledby="decoTitle">
+ <header class="extraTitle"><svg aria-hidden="true"><use href="#cameraXP"/></svg><strong id="decoTitle">Fotomatón · Pegatinas</strong><button id="leaveDeco" class="control close" aria-label="Cancelar edición"></button></header>
+ <div class="decoMain">
+  <div class="decoPhoto">
+   <canvas id="photoWork" width="840" height="630" tabindex="0" aria-label="Foto en edición. Mueve la pegatina con las flechas o arrástrala."></canvas>
+   <div class="decoStrip"><button id="undoDeco" class="xpAction">↶ Deshacer</button><button id="aheadDeco" class="xpAction">Al frente</button><button id="invertDeco" class="xpAction">Reflejar</button><button id="dropDeco" class="xpAction">Quitar</button></div>
+   <div class="decoRanges">
+    <label>Tamaño <input type="range" min="45" max="1100" value="260" id="decoScale"></label>
+    <label>Giro <input type="range" min="-180" max="180" value="0" id="decoAngle"></label>
+   </div>
+  </div>
+  <div class="decoSide">
+   <div class="decoTabs" role="group" aria-label="Colecciones">
+    <button data-collection="props" aria-pressed="true">Disfraces</button>
+    <button data-collection="web" aria-pressed="false">Jeyma</button>
+    <button data-collection="own" aria-pressed="false">Mis pegatinas</button>
+   </div>
+   <div class="decoLibrary">
+    <div id="ownTools" hidden><button class="xpAction" id="addMine">＋ Subir imagen</button><button class="xpAction" id="usePaint">Usar mi Paint</button>
+    <input id="myStickers" type="file" accept="image/png,image/webp,image/jpeg" multiple hidden></div>
+    <div id="decoList" aria-label="Pegatinas disponibles"></div>
+   </div>
+   <p id="decoHelp" role="status">Elige una pegatina y arrástrala. Con dos dedos puedes girarla y cambiar su tamaño.</p>
+  </div>
+ </div>
+ <div class="decoBottom"><button class="xpAction danger" id="removePhoto">Borrar foto</button><button class="xpAction" id="onePhoto">Guardar PNG</button><button class="xpAction primary" id="applyDeco">Aplicar a la tira</button></div>
+</dialog>
+<dialog id="zumbido" class="extraXP" aria-labelledby="issueTitle">
+ <header class="extraTitle"><svg aria-hidden="true"><use href="#zineIcon"/></svg><strong id="issueTitle">¡Zumbido! Nº 02 · Especial fiesta</strong><button id="exitIssue" class="control close" aria-label="Cerrar revista"></button></header>
+ <div id="readingDesk">
+  <div id="bookCenter">
+   <div id="book" role="group" aria-label="Revista"></div>
+  </div>
+ </div>
+ <div class="issueTools">
+  <button class="xpAction" id="prevSheet" title="Página anterior" aria-label="Página anterior">◀</button>
+  <select id="issuePage" aria-label="Ir a la página"></select>
+  <button class="xpAction" id="nextSheet" title="Página siguiente" aria-label="Página siguiente">▶</button>
+  <span id="issueStatus" aria-live="polite"></span>
+  <button class="xpAction" id="zoomSheet" title="Ampliar o ajustar la revista" aria-label="Ampliar o ajustar la revista">＋ Zoom</button>
+  <a class="xpAction" href="revista/Zumbido-02.pdf" download="Zumbido-02.pdf" title="Descargar la revista en PDF">↓ PDF</a>
+ </div>
+</dialog>
+
 <script src="datos.js"></script>
 <script src="jeyma.js"></script>
+<script src="fotomaton.js"></script>
+<script src="revista.js"></script>
 </body>
 </html>
