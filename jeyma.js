@@ -135,7 +135,7 @@ function home(){
  const portrait=$('.portrait');portrait.getContext('2d').clearRect(0,0,portrait.width,portrait.height);
  field.value='';clean();switchTo('home');previous='home'
 }
-document.querySelectorAll('[data-go]').forEach(btn=>btn.onclick=()=>btn.dataset.go==='home'?(current>=0?switchTo('result'):home()):switchTo(btn.dataset.go));
+document.querySelectorAll('[data-go]:not(#issueShortcut)').forEach(btn=>btn.onclick=()=>btn.dataset.go==='home'?(current>=0?switchTo('result'):home()):switchTo(btn.dataset.go));
 document.querySelectorAll('.return').forEach(btn=>btn.onclick=()=>switchTo(previous,false));
 $('.close').onclick=()=>{
  if(!['home','result'].includes(view)){switchTo(previous,false);return}
@@ -323,12 +323,58 @@ function cellXP(to,text,icon){
 }
 function kindXP(f){if(f.issue)return "Revista PDF";if(f.src)return f.icon==='photoXP'?'Imagen':f.icon==='sound'?'Nota de voz':'Documento';return f.dir?'Carpeta de archivos':f.app?'Acceso directo':'Documento de texto'}
 function bytesXP(f){if(f.issue)return "6,1 MB";if(f.src)return Math.max(1,Math.round((f.bytes||f.src.length*.75)/1024))+' KB';return f.text?new TextEncoder().encode(f.text).length+' B':'—'}
+// Hora peninsular española del estreno de ¡Zumbido! n.º 02.
+const estrenoZumbido=Date.parse('2027-01-01T15:00:00+01:00');
+function revistaPublicada(){return Date.now()>=estrenoZumbido}
+const quiosco=(()=>{
+ const icon=$('#issueShortcut'),ad=$('#issueAd'),cover=$('#issueCover');
+ const key='jeyma2000.zumbido.02.'+estrenoZumbido;
+ let timer=null,shown=false,read=false;
+ try{read=localStorage.getItem(key)==='1'}catch{}
+ function dismiss(){
+  ad.hidden=true;read=true;
+  try{localStorage.setItem(key,'1')}catch{}
+ }
+ function update(){
+  clearTimeout(timer);
+  const remaining=estrenoZumbido-Date.now();
+  if(remaining>0){
+   if(shown){
+    shown=false;icon.hidden=ad.hidden=true;document.body.classList.remove('issueLive');
+    if($('#zumbido').open)$('#zumbido').close();
+    if(!explorer.hidden)refreshFiles()
+   }
+   timer=setTimeout(update,Math.min(remaining,60000));return
+  }
+  if(shown)return;
+  shown=true;
+  document.body.classList.add('issueLive');
+  icon.hidden=false;
+  if(!read){
+   wake();
+   cover.src='revista/01.webp';
+   ad.hidden=false
+  }
+  if(!explorer.hidden&&['desk','folder'].includes(locationXP))refreshFiles()
+ }
+ function readNow(){
+  if(!revistaPublicada())return;
+  showMenu(false);window.openZumbido()
+ }
+ icon.onclick=$('#issueRead').onclick=readNow;
+ $('#issueDismiss').onclick=()=>{dismiss();icon.focus({preventScroll:true})};
+ window.addEventListener('pageshow',update);
+ window.addEventListener('focus',update);
+ window.addEventListener('storage',e=>{if(e.key===key&&e.newValue==='1'){read=true;ad.hidden=true}});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+ return {update,dismiss}
+})();
 const issueFile={name:'Zumbido-02.pdf',icon:'zineIcon',issue:true};
 let showHiddenXP=false;
 function toggleHiddenXP(){
  showHiddenXP=!showHiddenXP;
  if(locationXP!=='folder'){changePlace('folder')}else{$('#queryXP').value='';refreshFiles()}
- if(showHiddenXP){
+ if(showHiddenXP&&revistaPublicada()){
   const button=fsList.querySelector('[data-issue]');
   button?.focus({preventScroll:true});button?.scrollIntoView({block:'nearest'});
   $('#fileStatus').textContent='Archivo oculto encontrado · Zumbido-02.pdf'
@@ -337,13 +383,13 @@ function toggleHiddenXP(){
 function filesFor(key){
  const folder=dir=>({name:places[dir],dir,icon:xpIcon(dir)});
  const app=(name,app,icon)=>({name,app,icon});
- if(key==='desk')return [folder('folder'),folder('bin'),app('Jeyma 2000.exe','return','cd'),app('Mi PC','about','pc'),app('Fotomatón','booth','cameraXP'),app('Paint','pixel','paintIcon')];
+ if(key==='desk')return [folder('folder'),folder('bin'),...(revistaPublicada()?[issueFile]:[]),app('Jeyma 2000.exe','return','cd'),app('Mi PC','about','pc'),app('Fotomatón','booth','cameraXP'),app('Paint','pixel','paintIcon')];
  if(key==='apps')return [app('Fotomatón','booth','cameraXP'),app('Paint','pixel','paintIcon'),app('Messenger','chat','buddies'),app('Mi MP3','mp3','player'),app('Mensajes','sms','mov'),app('Ayuda','help','help')];
  if(key==='album')return album;
  if(key==='bin')return binItems.filter(f=>f.place==='bin');
  return [folder('apps'),{name:'Léeme.txt',icon:'sheetXP',text:party.welcome||'¡Bienvenidos a Jeyma 2000!\n\nEn Programas tienes Messenger, el MP3 y los SMS. En la papelera hay algo que merece una segunda oportunidad.'},
  {name:'Fiesta.txt',icon:'sheetXP',text:'Fiesta de los 2000 · Grupo Scout Jeyma\n\n'+(party.when?$('#partyDate').textContent+'\n\n':'')+'Usa el código de tu invitación para descubrir tu personaje. ¡Nos vemos en la pista!'},
- folder('album'),...(showHiddenXP?[issueFile]:[]),...archive.filter(f=>!f.album),...binItems.filter(f=>f.place==='folder')];
+ folder('album'),...(showHiddenXP&&revistaPublicada()?[issueFile]:[]),...archive.filter(f=>!f.album),...binItems.filter(f=>f.place==='folder')];
 }
 function hideDrop(){ $('#fileDrop').hidden=true;document.querySelectorAll('#fileMenus [data-list]').forEach(b=>b.setAttribute('aria-expanded','false')) }
 function exitFiles(){switchTo(previous,false)}
@@ -436,7 +482,7 @@ function syncSelection(){
 }
 function openItem(f){
  if(!f)return;
- if(f.issue){window.openZumbido();return}
+ if(f.issue){if(revistaPublicada())window.openZumbido();return}
  if(f.src){showPublicFile(f);return}
  if(f.dir){changePlace(f.dir);return}
  if(f.app){if(f.app==='return')exitFiles();else switchTo(f.app);return}
@@ -490,7 +536,7 @@ function openDrop(btn){
  const choices={
   file:[['Abrir',()=>openItem(chosen),!chosen],...(locationXP==='bin'?[['Restaurar',()=>moveXP(chosen),!chosen],['Vaciar la Papelera',emptyBin,!filesFor('bin').length]]:[]),['Cerrar',exitFiles]],
   edit:[['Deshacer',undoXP,!trashUndo],[locationXP==='bin'?'Restaurar en Jeyma':'Enviar a la Papelera',()=>moveXP(chosen),!chosen?.place],['Buscar',()=>$('#toggleSearch').click()]],
-  view:[[showHiddenXP?'Ocultar archivos ocultos':'Mostrar archivos ocultos',toggleHiddenXP],['Iconos',()=>setLayout('icons')],['Detalles',()=>setLayout('rows')],['Carpetas',()=>$('#sideToggle').click()],['Actualizar',refreshFiles]],
+  view:[...(revistaPublicada()?[[showHiddenXP?'Ocultar archivos ocultos':'Mostrar archivos ocultos',toggleHiddenXP]]:[]),['Iconos',()=>setLayout('icons')],['Detalles',()=>setLayout('rows')],['Carpetas',()=>$('#sideToggle').click()],['Actualizar',refreshFiles]],
   go:Object.keys(places).map(k=>[places[k],()=>changePlace(k)]),
   help:[['Cómo usar el Explorador',()=>openItem({name:'Ayuda.txt',text:'Haz doble clic en un archivo para abrirlo o pulsa Intro. En móvil basta un toque.\n\nPuedes restaurar las bromas de la Papelera en la carpeta Jeyma. Al recargar, todo vuelve a su sitio.\n\n¿Has mirado en el menú Ver? Hay algo más que iconos.'})]]
  };

@@ -128,3 +128,57 @@ body:has(.extraXP[open]){overflow:hidden}
 }
 #boothPage.completeBooth #boothPreview,#boothPage.completeBooth #boothPreview+.appBtns{display:none}
 #boothPage.completeBooth #frames{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:min(100%,390px,56dvh)}
+
+/* El quiosco se abre sobre la barra de tareas al salir el número. */
+#issueAd{
+ position:fixed;z-index:4;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(var(--bar) + 12px);
+ width:min(312px,calc(100vw - 24px));color:#102d6b;background:#edf5ff;
+ border:2px solid #1855c6;border-radius:8px;overflow:hidden;font:14px Tahoma,Arial,sans-serif;
+ box-shadow:inset 0 0 0 2px #fff,0 6px 21px #081c5350
+}
+body:has(#issueAd:not([hidden])) #notice{display:none}
+.issueBanner{display:flex;align-items:center;gap:6px;padding:3px 4px 4px 8px;color:white;text-shadow:1px 1px #073996;
+ background:linear-gradient(#89baff,#176bfa 18%,#064ad3 83%,#033ab2)}
+.issueBanner svg{font-size:21px}
+.issueBanner strong{flex:1;font-size:13px}
+#issueDismiss{flex:none;width:29px;height:29px}
+#issueRead{display:flex;align-items:center;text-align:left;width:100%;padding:12px 14px;gap:18px;
+ background:radial-gradient(circle at 20% 30%,#fff 15%,transparent 49%),linear-gradient(115deg,#c1d9ff,#fff 68%,#ffecff)}
+#issueCover{display:block;flex:none;transform:rotate(-7deg);box-shadow:2px 3px 5px #21336869;border:1px solid white;object-fit:cover}
+#issueRead b{display:block;letter-spacing:-1px;font:bold italic 26px/1.05 Arial;color:#c30066;text-shadow:1px 1px white,2px 2px #ffbfdc}
+#issueRead small{display:block;margin:4px 0 9px;font-size:12px}
+#issueRead strong{display:inline-block;padding:6px 11px;font-size:13px;border:1px solid #1e50a1;
+ border-radius:4px;background:linear-gradient(#fff 25%,#e0eaff 87%,#b4c8ed);box-shadow:0 1px 1px #2b429544}
+#issueRead:hover strong,#issueRead:focus-visible strong{box-shadow:inset 0 0 0 2px #ffb638}
+#issueRead:focus-visible{outline-offset:-3px}
+.night #issueAd{border-color:#834ec8}
+.night .issueBanner{background:linear-gradient(#b68fff,#7734d7 20%,#442290)}
+@media(prefers-reduced-motion:no-preference){
+ #issueAd:not([hidden]){animation:issueArrives .44s cubic-bezier(.16,.88,.25,1) both}
+ @keyframes issueArrives{from{transform:translateY(35px);opacity:0}to{transform:none;opacity:1}}
+}
+@media(min-width:831px) and (min-height:860px){
+ body.issueLive nav.shortcuts{--rows:10;--step:min(100px,calc(var(--work-height) / 10))}
+}
+@media(max-width:830px),(pointer:coarse) and (max-height:540px) and (max-width:1024px){
+ body.issueLive nav.shortcuts,body.issueLive.hidden-main nav.shortcuts,body.issueLive:not(.hidden-main) nav.shortcuts{
+  grid-template-columns:1fr 1.36fr .86fr .96fr .93fr 1.10fr 1.02fr
+ }
+ body.issueLive nav.shortcuts .shortcut[data-go],body.issueLive:not(.hidden-main) nav.shortcuts .shortcut[data-go]{
+  min-width:0;font-size:clamp(8px,2.52vw,13px)
+ }
+ body.issueLive nav.shortcuts .shortcut svg{font-size:min(8vw,36px,6dvh)}
+ #issueAd{right:50%;translate:50% 0;bottom:calc(var(--bar) + 8px)}
+}
+@media(max-height:540px){
+ #issueCover{width:39px;height:55px}
+ #issueRead{padding:7px 12px}
+ #issueRead b{font-size:19px}
+ #issueRead small{margin:2px 0 4px}
+ #issueRead strong{padding:3px 8px}
+}
+@media(max-height:540px) and (max-width:1024px) and (min-width:560px){
+ body.issueLive nav.shortcuts .shortcut[data-go],body.issueLive:not(.hidden-main) nav.shortcuts .shortcut[data-go]{font-size:11px}
+ body.issueLive nav.shortcuts .shortcut svg{font-size:24px}
+}
+

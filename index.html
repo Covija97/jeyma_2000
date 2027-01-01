@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icono.png">
 <title>¿Qué personaje eres? · Grupo Scout Jeyma</title>
 <link rel="stylesheet" href="estilos.css">
-<link rel="stylesheet" href="extras.css">
+<link rel="stylesheet" href="extras.css?v=estreno02">
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="lis" viewBox="0 0 64 64"><path fill="currentColor" d="M32 1C19 15 21 20 27 34h-3C13 3-12 33 11 42c-4-10 5-12 8-4h26c3-8 12-6 8 4 23-9-2-39-13-8h-3C43 20 45 15 32 1ZM18 40h28v5H18zm6 7c-1 4-5 5-10 4 4 7 11 7 15 0-3 6 1 9 3 12 3-3 6-6 3-12 4 7 11 7 15 0-5 1-9 0-10-4Z"/></symbol>
@@ -69,6 +69,7 @@
 <button class="shortcut" data-go="help"><svg aria-hidden="true"><use href="#help"/></svg>Ayuda</button>
 <button class="shortcut" data-go="booth"><svg aria-hidden="true"><use href="#cameraXP"/></svg>Fotomatón</button>
 <button class="shortcut" data-go="pixel"><svg aria-hidden="true"><use href="#paintIcon"/></svg>Paint</button>
+<button type="button" class="shortcut" id="issueShortcut" hidden data-go="issue" title="¡Zumbido! · N.º 02" aria-label="Leer la revista ¡Zumbido!"><svg aria-hidden="true"><use href="#zineIcon"/></svg>Revista</button>
 </nav>
 <main>
 <div class="patches">
@@ -210,6 +211,15 @@
 <button data-go="help"><svg aria-hidden="true"><use href="#help"/></svg>Ayuda</button>
 </nav>
 <aside class="notice" id="notice"><div class="nt">MSN Messenger<button aria-label="Cerrar aviso" id="dismiss">×</button></div><button class="open" data-go="chat"><svg aria-hidden="true"><use href="#buddies"/></svg><span><b>★ xX_Jeyma_Xx ★</b><br>acaba de iniciar sesión.</span></button></aside>
+<aside id="issueAd" hidden aria-labelledby="issueNews" aria-live="polite">
+ <div class="issueBanner"><svg aria-hidden="true"><use href="#zineIcon"/></svg><strong id="issueNews">¡Ya está aquí el nuevo número!</strong>
+  <button type="button" class="control close" id="issueDismiss" aria-label="Cerrar anuncio de la revista"></button>
+ </div>
+ <button type="button" id="issueRead">
+  <img id="issueCover" alt="" width="62" height="88" draggable="false">
+  <span><b>¡Zumbido!</b><small>N.º 02 · Especial Jeyma 2000</small><strong>Leer revista <span aria-hidden="true">➜</span></strong></span>
+ </button>
+</aside>
 <footer class="taskbar">
 <button class="start" aria-expanded="false" aria-controls="menu"><svg aria-hidden="true"><use href="#lis"/></svg>Inicio Jeyma</button>
 <button class="task" title="Minimizar o restaurar"><svg aria-hidden="true"><use href="#cd"/></svg><span>Jeyma 2000.exe</span></button>
@@ -260,8 +270,8 @@
 </dialog>
 
 <script src="datos.js"></script>
-<script src="jeyma.js"></script>
+<script src="jeyma.js?v=estreno02"></script>
 <script src="fotomaton.js"></script>
-<script src="revista.js"></script>
+<script src="revista.js?v=estreno02"></script>
 </body>
 </html>

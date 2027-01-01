@@ -58,6 +58,7 @@ window.openZumbido=(()=>{
   keep.forEach(request)
  }
  function stop(){
+  fadeRub();
   if(turn?.frame)cancelAnimationFrame(turn.frame);
   turn=null;startPoint=null;desk.classList.remove('turning','holding');
   select.disabled=zoomBtn.disabled=false;desk.removeAttribute('aria-busy')
@@ -188,41 +189,101 @@ window.openZumbido=(()=>{
   }
   g.restore()
  }
- // El mismo control de sonido que el resto del escritorio.
- let paperBuffer=null,clip=null,voice=null;
+ // El roce sigue el desplazamiento del pliegue entre fotogramas.
+ // La segunda muestra solo se oye cuando la hoja termina de caer.
+ let rub=null,landing=null,rubbing=null,paperVoice=null,paperTimer=0,previousRate=1;
+ let rubBuffers=null,dropBuffer=null;
  function primePaper(){
   if(!soundOn)return;
   enableAudio();
-  if(clip)return;
-  clip=new Audio('revista/papel.mp3');clip.preload='auto';
-  if(context&&location.protocol!=='file:'){
-   fetch(clip.src).then(r=>r.arrayBuffer()).then(b=>context.decodeAudioData(b))
-    .then(data=>{paperBuffer=data}).catch(()=>{})
-  }
+  if(rub)return;
+  rub=new Audio('revista/roce.mp3');rub.loop=true;rub.preload='auto';
+  rub.preservesPitch=false;
+  landing=new Audio('revista/papel.mp3');landing.preload='auto';
+  if(!context||location.protocol==='file:')return;
+  const decode=async clip=>context.decodeAudioData(await (await fetch(clip.src)).arrayBuffer());
+  decode(rub).then(buf=>{
+   const back=context.createBuffer(buf.numberOfChannels,buf.length,buf.sampleRate);
+   for(let i=0;i<buf.numberOfChannels;i++){
+    const channel=back.getChannelData(i);channel.set(buf.getChannelData(i));channel.reverse()
+   }
+   rubBuffers=[buf,back]
+  }).catch(()=>{});
+  decode(landing).then(buf=>{dropBuffer=buf}).catch(()=>{})
+ }
+ function fadeRub(){
+  clearTimeout(paperTimer);
+  if(!rubbing)return;
+  const old=rubbing;rubbing=null;
+  if(old.element){rub.pause();return}
+  const now=context.currentTime;
+  old.level.gain.setTargetAtTime(0,now,.014);
+  try{old.source.stop(now+.075)}catch{}
  }
  function quiet(){
-  try{voice?.stop()}catch{}
-  voice=null;clip?.pause()
+  fadeRub();
+  try{paperVoice?.stop()}catch{}
+  paperVoice=null;landing?.pause()
  }
- function rustle(speed=1){
-  if(!soundOn||!clip)return;
+ function movingPaper(t,time,prevP,prevLift){
+  const elapsed=bound(time-(t.sampleTime??time-16),7,100)*.001;
+  t.sampleTime=time;
+  const dx=t.p-prevP,dy=t.lift-prevLift;
+  const speed=Math.hypot(dx,.13*dy)/elapsed;
+  if(!rub||!soundOn||document.hidden||speed<.009){fadeRub();return}
+  const direction=(Math.abs(dx)>.00008?Math.sign(dx):Math.sign(dy))*t.dir;
+  const strength=Math.sqrt(1-Math.exp(-speed*.73));
+  const rate=.56+.85*strength;
+  const volume=(.048+.46*strength)*(.74+.26*Math.sin(Math.PI*t.p));
+  const web=rubBuffers&&context.state==='running';
+  try{
+   if(rubbing&&(rubbing.direction!==direction||rubbing.element===!!web))fadeRub();
+   if(web){
+    const now=context.currentTime;
+    if(!rubbing){
+     const source=context.createBufferSource(),level=context.createGain();
+     source.buffer=rubBuffers[direction<0?1:0];source.loop=true;
+     source.playbackRate.value=rate;level.gain.value=0;
+     source.connect(level);level.connect(context.destination);
+     const phase=(current*.137+t.p*.71)%1;
+     source.start(now,source.buffer.duration*(direction>0?phase:1-phase)*.998);
+     rubbing={source,level,direction,element:false}
+    }
+    rubbing.source.playbackRate.setTargetAtTime(rate,now,.029);
+    rubbing.level.gain.setTargetAtTime(volume,now,.016)
+   }else{
+    rub.volume=volume;
+    if(!rubbing||Math.abs(rate-previousRate)>.055){rub.playbackRate=rate;previousRate=rate}
+    if(!rubbing){rubbing={direction,element:true};rub.play().catch(()=>{})}
+   }
+   clearTimeout(paperTimer);paperTimer=setTimeout(fadeRub,105)
+  }catch{fadeRub()}
+ }
+ function landPage(strength=1){
+  if(!soundOn||!landing||document.hidden)return;
   quiet();
   try{
-   if(paperBuffer&&context.state==='running'){
-    voice=context.createBufferSource();voice.buffer=paperBuffer;
-    const gain=context.createGain();gain.gain.value=.56;
-    voice.playbackRate.value=speed;
-    voice.connect(gain);gain.connect(context.destination);voice.start();return
+   const volume=.37*strength;
+   if(dropBuffer&&context.state==='running'){
+    const now=context.currentTime,level=context.createGain();
+    paperVoice=context.createBufferSource();paperVoice.buffer=dropBuffer;
+    paperVoice.playbackRate.value=1.1;
+    level.gain.setValueAtTime(0,now);level.gain.linearRampToValueAtTime(volume,now+.017);
+    level.gain.setTargetAtTime(0,now+.094,.04);
+    paperVoice.connect(level);level.connect(context.destination);
+    paperVoice.start(now,.135,.29);return
    }
-   clip.currentTime=0;clip.volume=.56;clip.playbackRate=speed;
-   clip.play().catch(()=>{})
+   landing.currentTime=.13;landing.volume=volume;landing.playbackRate=1.16;
+   landing.play().catch(()=>{})
   }catch{}
  }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet()});
  function schedule(t){
   if(t===turn&&t.ready&&!t.frame)t.frame=requestAnimationFrame(time=>tick(t,time))
  }
  function tick(t,time){
   t.frame=0;if(t!==turn||!dialog.open)return;
+  const prevP=t.p,prevLift=t.lift;
   if(t.finish){
    const f=t.finish;
    f.start??=time;
@@ -230,7 +291,10 @@ window.openZumbido=(()=>{
    const v=f.quick?1-(1-dt)**3:ease(dt)+t.grip*.85*dt*(1-dt)**2;
    t.p=f.p+(f.dest-f.p)*v;
    t.lift=f.lift*(1-v);
-   if(dt>=1){settled(f.dest?t.to:current);return}
+   if(dt>=1){
+    if(f.dest||f.p>.12)landPage(f.dest?1:.5);
+    settled(f.dest?t.to:current);return
+   }
   }else{
    const ms=bound(time-(t.last??time-16),1,64);
    const alpha=1-Math.exp(-ms/(t.moved?20:52));
@@ -238,14 +302,13 @@ window.openZumbido=(()=>{
    t.lift+=(t.tilt-t.lift)*alpha;
    t.last=time
   }
-  render(t);
+  render(t);movingPaper(t,time,prevP,prevLift);
   if(t.finish||Math.abs(t.target-t.p)>.00025||Math.abs(t.tilt-t.lift)>.0005)schedule(t)
  }
  function release(t,commit,quick=false){
   if(t!==turn||t.finish)return;
   startPoint=null;desk.classList.remove('holding');
   if(!commit&&(!t.ready||t.p<.001)){settled(current);return}
-  if(commit&&!t.sounded){rustle(quick?1.13:1);t.sounded=true}
   t.finish={dest:commit?1:0,p:t.p,lift:t.lift,quick,
    duration:commit?(quick?260+330*(1-t.p):745*(1-t.p)):210+240*t.p};
   if(t.ready)schedule(t)
@@ -256,7 +319,7 @@ window.openZumbido=(()=>{
   if(pages(current).includes(to)){settled(to);return}
   primePaper();
   const t=turn={dir:to>current?1:-1,to,y:grab?.y??.83,grip:grab?.inset??.1,p:0,target:grab?.target??0,
-   lift:0,tilt:0,frame:0,ready:false,sounded:false,moved:false};
+   lift:0,tilt:0,frame:0,ready:false,moved:false};
   select.disabled=zoomBtn.disabled=true;
   const instant=reduced.matches||zoom>0;
   if(!grab&&!instant)release(t,true);
@@ -265,7 +328,7 @@ window.openZumbido=(()=>{
   if(t!==turn||!dialog.open)return;
   desk.removeAttribute('aria-busy');
   if(results.includes(false)){settled(current);info.textContent='No se pudo cargar. Prueba el PDF.';return}
-  if(instant){rustle();settled(to);return}
+  if(instant){landPage();settled(to);return}
   try{prepare(t);render(t);schedule(t)}
   catch(e){settled(t.finish?.dest?to:current)}
  }
@@ -325,7 +388,6 @@ window.openZumbido=(()=>{
   t.target=bound(horizontal+p.pickup*(1-ease(dist))+tug+Math.min(0,inward)*.3,.001,.993);
   t.tilt=bound(-dy/Math.max(.28*width,2*width*t.target),-.55,.55);
   t.moved=true;
-  if(!t.sounded&&inward>.13){rustle(.94);t.sounded=true}
   schedule(t)
  }
  desk.onpointermove=drag;
@@ -354,8 +416,11 @@ window.openZumbido=(()=>{
  if(window.ResizeObserver)new ResizeObserver(fit).observe(desk);
  window.addEventListener('resize',fit);
  return function(){
-  if(dialog.open)return;
+  if(dialog.open||!revistaPublicada())return;
+  quiosco.dismiss();
   stopCam();silence();hideDrop();primePaper();zoom=0;dialog.showModal();layout();
   (next.disabled?prev:next).focus({preventScroll:true})
  }
 })();
+
+quiosco.update();
